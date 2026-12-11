@@ -54,3 +54,15 @@ variable "force_destroy_buckets" {
   type        = bool
   default     = true
 }
+
+variable "enable_homelab_queue" {
+  description = "Copy alerts to an SQS queue that a home-lab poller (n8n) reads, with no inbound exposure."
+  type        = bool
+  default     = false
+}
+
+variable "homelab_source_cidrs" {
+  description = "Optional public CIDRs the home-lab poller may call from."
+  type        = list(string)
+  default     = []
+}

@@ -47,6 +47,16 @@ AWS-managed IAM for people, and a strict no-charges budget. As a result:
 On a standard account the same structure extends naturally: make the trail multi-Region, add a KMS key,
 set `enable_access_analyzer = true`, and enable GuardDuty and Security Hub.
 
+## Home-lab alert delivery (optional, pull-only)
+
+Set `enable_homelab_queue = true` and every alert is also copied from SNS into an SQS queue (`modules/homelab-queue`). An n8n workflow in my home lab polls the queue once a minute, sends each alert to a local-LLM triage workflow with human approval in Discord, and deletes the message only after triage accepted it.
+
+- **Nothing in the home lab is exposed to the internet.** The home lab calls out; AWS never calls in.
+- **Least privilege.** The poller is an IAM user that can only receive and delete messages on this one queue, optionally only from the home public IP (`homelab_source_cidrs`). Its access key is created outside Terraform, so the secret never lands in state, and goes straight into n8n's encrypted credential store.
+- **Durable.** Unprocessed messages stay in the queue for 4 days, so a home-lab outage loses nothing.
+- **Free.** Polling once a minute is about 90K requests a month; SQS is always free up to 1M.
+- **Tested.** A test security group rule open to `0.0.0.0/0` reached the home-lab triage about 40 seconds after the API call. The local model rated it suspicious / high / misconfiguration and it went to Discord for approval.
+
 ## Cost
 
 | Item | Monthly cost |

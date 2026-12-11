@@ -36,6 +36,15 @@ module "security_alerts" {
   enable_access_analyzer_alerts = var.enable_access_analyzer
 }
 
+module "homelab_queue" {
+  source = "./modules/homelab-queue"
+  count  = var.enable_homelab_queue ? 1 : 0
+
+  name_prefix          = var.project
+  topic_arn            = module.security_alerts.topic_arn
+  allowed_source_cidrs = var.homelab_source_cidrs
+}
+
 module "cost_guardrails" {
   source = "./modules/cost-guardrails"
 
